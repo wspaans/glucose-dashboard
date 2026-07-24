@@ -1,0 +1,9 @@
+services:
+  glucose-dashboard:
+    image: gitea.thuis.local/willem/glucose-dashboard:latest
+    container_name: glucose-dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data # zet hier je eigen databron neer i.p.v. de voorbeelddata
