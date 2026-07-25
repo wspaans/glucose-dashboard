@@ -1,0 +1,9 @@
+services:
+  glucose-dashboard:
+    image: gitea.zb.local/willem/glucose-dashboard:latest
+    container_name: glucose-dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env # zie .env.example — NIGHTSCOUT_URL + NIGHTSCOUT_TOKEN of NIGHTSCOUT_API_SECRET
