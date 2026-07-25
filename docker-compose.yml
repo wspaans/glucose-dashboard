@@ -5,5 +5,5 @@ services:
     restart: unless-stopped
     ports:
       - "8501:8501"
-    volumes:
-      - ./data:/app/data # zet hier je eigen databron neer i.p.v. de voorbeelddata
+    env_file:
+      - .env # zie .env.example — NIGHTSCOUT_URL + NIGHTSCOUT_TOKEN of NIGHTSCOUT_API_SECRET

@@ -57,7 +57,7 @@ jobs:
           exit-code: "1" # laat de pipeline falen bij kritieke kwetsbaarheden
 
       - name: Login bij Gitea-registry
-        run: echo "${{ secrets.GITEA_TOKEN }}" | docker login gitea.thuis.local -u willem --password-stdin
+        run: echo "${{ secrets.GLUCOSE_TOKEN }}" | docker login gitea.thuis.local -u willem --password-stdin
 
       - name: Tag en push
         run: |
