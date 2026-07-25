@@ -1,6 +1,6 @@
 services:
   glucose-dashboard:
-    image: gitea.zb.local/willem/glucose-dashboard:latest
+    image: gitea.zb-kw.duckdns.org/willemjan/glucose-dashboard:latest
     container_name: glucose-dashboard
     restart: unless-stopped
     ports:
