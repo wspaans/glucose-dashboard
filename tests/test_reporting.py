@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from reporting import (
+    agp_percentile_bands,
     detect_events,
     gmi_percent,
     minutes_per_day,
@@ -211,6 +212,35 @@ def test_summarize_events_computes_expected_stats():
     assert result["longest_duration_minutes"] == pytest.approx(60.0)
     assert result["total_minutes"] == pytest.approx(80.0)
     assert result["events_per_week"] == pytest.approx(2.0)
+
+
+def test_agp_percentile_bands_groups_by_time_of_day_across_days():
+    # zelfde tijdstip (08:00) op twee verschillende dagen, met bekende waarden
+    glucose = _series(
+        [
+            ("2026-01-01 08:00", 6.0),
+            ("2026-01-02 08:00", 8.0),
+            ("2026-01-01 20:00", 10.0),
+            ("2026-01-02 20:00", 10.0),
+        ]
+    )
+    result = agp_percentile_bands(glucose, bin_minutes=30)
+    assert list(result.columns) == ["minute_of_day", "p5", "p25", "p50", "p75", "p95"]
+
+    morning_bin = 8 * 60
+    row = result[result["minute_of_day"] == morning_bin].iloc[0]
+    assert row["p50"] == pytest.approx(7.0)  # mediaan van 6.0 en 8.0
+
+    evening_bin = 20 * 60
+    evening_row = result[result["minute_of_day"] == evening_bin].iloc[0]
+    assert evening_row["p50"] == pytest.approx(10.0)
+
+
+def test_agp_percentile_bands_handles_empty_input():
+    empty = pd.DataFrame(columns=["timestamp", "mmol"])
+    result = agp_percentile_bands(empty)
+    assert result.empty
+    assert list(result.columns) == ["minute_of_day", "p5", "p25", "p50", "p75", "p95"]
 
 
 def test_summarize_events_handles_empty_input():
