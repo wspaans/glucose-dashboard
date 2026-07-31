@@ -22,6 +22,7 @@ from fpdf.enums import XPos, YPos
 
 from reporting import (
     agp_percentile_bands,
+    completeness_warning,
     gmi_percent,
     percent_cv,
     sensor_active_percent,
@@ -64,6 +65,13 @@ def _add_summary_section(pdf: FPDF, glucose: pd.DataFrame, start, end) -> None:
 
     pdf.set_font("Helvetica", "B", 13)
     pdf.cell(0, 8, "Samenvatting", **_LINE_KWARGS)
+
+    warning = completeness_warning(glucose, start, end)
+    if warning:
+        pdf.set_font("Helvetica", "BI", 10)
+        pdf.multi_cell(0, 5, warning)
+        pdf.ln(2)
+
     pdf.set_font("Helvetica", "", 11)
     pdf.cell(0, 6, f"Sensordekking: {active_pct:.0f}%", **_LINE_KWARGS)
     pdf.cell(0, 6, f"Gemiddelde glucose: {mean_mmol:.1f} mmol/L", **_LINE_KWARGS)

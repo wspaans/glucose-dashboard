@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from nightscout_client import fetch_entries_range, fetch_treatments_range
-from reporting import detect_events, summarize_events
+from reporting import completeness_warning, detect_events, summarize_events
 
 MMOL_HOVERTEMPLATE = "%{x|%d-%m %H:%M} · %{y:.1f} mmol/L<extra></extra>"
 
@@ -96,6 +96,18 @@ def load_range_data(start: date, end: date):
     glucose = fetch_entries_range(start, end)
     treatments = fetch_treatments_range(start, end)
     return glucose, treatments
+
+
+def render_completeness_warning(glucose: pd.DataFrame, start: date, end: date) -> None:
+    """Toon reporting.completeness_warning()'s oordeel als st.warning, indien nodig.
+
+    Gebruikt door elke rapportagepagina, direct na de load_range_data-call.
+    De beoordelingslogica zelf staat in reporting.py (pure functie) zodat het
+    PDF-rapport (pdf_export.py) exact dezelfde disclaimer kan hergebruiken.
+    """
+    message = completeness_warning(glucose, start, end)
+    if message:
+        st.warning(message)
 
 
 def render_event_level(

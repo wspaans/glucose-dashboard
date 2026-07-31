@@ -6,7 +6,12 @@ from plotly.subplots import make_subplots
 from auth import require_auth
 from data_processing import TARGET_HIGH, TARGET_LOW
 from nightscout_client import NightscoutConfigError
-from ui_common import get_colors, load_range_data, select_period_days
+from ui_common import (
+    get_colors,
+    load_range_data,
+    render_completeness_warning,
+    select_period_days,
+)
 
 st.set_page_config(page_title="Glucose dashboard — Dagoverzicht", page_icon="📊", layout="wide")
 require_auth()
@@ -33,6 +38,8 @@ except (requests.RequestException, ValueError) as exc:
 if glucose.empty:
     st.info("Geen glucosemetingen gevonden in deze periode.")
     st.stop()
+
+render_completeness_warning(glucose, start, end)
 
 colors = get_colors()
 glucose = glucose.copy()

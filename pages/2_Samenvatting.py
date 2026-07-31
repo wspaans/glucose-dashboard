@@ -9,7 +9,7 @@ from reporting import (
     sensor_active_percent,
     tir_breakdown_5band,
 )
-from ui_common import load_range_data, select_period_days
+from ui_common import load_range_data, render_completeness_warning, select_period_days
 
 st.set_page_config(page_title="Glucose dashboard — Samenvatting", page_icon="📊", layout="wide")
 require_auth()
@@ -32,12 +32,8 @@ if glucose.empty:
     st.info("Geen glucosemetingen gevonden in deze periode.")
     st.stop()
 
+render_completeness_warning(glucose, start, end)
 active_pct = sensor_active_percent(glucose, start, end)
-if active_pct < 70:
-    st.warning(
-        f"Slechts {active_pct:.0f}% sensordekking in deze periode (streefwaarde ≥70%). "
-        "De onderstaande cijfers zijn mogelijk minder betrouwbaar door de vele hiaten."
-    )
 
 mean_mmol = glucose["mmol"].mean()
 gmi = gmi_percent(mean_mmol)
