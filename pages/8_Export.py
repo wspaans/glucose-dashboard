@@ -5,7 +5,7 @@ from auth import require_auth
 from nightscout_client import NightscoutConfigError
 from pdf_export import AVAILABLE_SECTIONS, SECTION_EVENTS, build_report_pdf
 from reporting import HIGH, LOW, VERY_HIGH, VERY_LOW, detect_events, summarize_events
-from ui_common import load_range_data, select_period_days
+from ui_common import load_range_data, render_completeness_warning, select_period_days
 
 st.set_page_config(page_title="Glucose dashboard — Export", page_icon="📊", layout="wide")
 require_auth()
@@ -28,6 +28,8 @@ except (requests.RequestException, ValueError) as exc:
 if glucose.empty:
     st.info("Geen glucosemetingen gevonden in deze periode.")
     st.stop()
+
+render_completeness_warning(glucose, start, end)
 
 events_summary = {}
 if SECTION_EVENTS in sections:

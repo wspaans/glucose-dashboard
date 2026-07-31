@@ -6,7 +6,13 @@ from auth import require_auth
 from data_processing import TARGET_HIGH, TARGET_LOW
 from nightscout_client import NightscoutConfigError
 from reporting import agp_percentile_bands
-from ui_common import get_colors, hex_to_rgba, load_range_data, select_period_days
+from ui_common import (
+    get_colors,
+    hex_to_rgba,
+    load_range_data,
+    render_completeness_warning,
+    select_period_days,
+)
 
 st.set_page_config(page_title="Glucose dashboard — AGP profiel", page_icon="📊", layout="wide")
 require_auth()
@@ -31,6 +37,8 @@ except (requests.RequestException, ValueError) as exc:
 if glucose.empty:
     st.info("Geen glucosemetingen gevonden in deze periode.")
     st.stop()
+
+render_completeness_warning(glucose, start, end)
 
 bands = agp_percentile_bands(glucose, bin_minutes=30)
 colors = get_colors()

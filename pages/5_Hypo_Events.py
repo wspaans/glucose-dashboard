@@ -7,6 +7,7 @@ from reporting import LOW, VERY_LOW
 from ui_common import (
     get_colors,
     load_range_data,
+    render_completeness_warning,
     render_event_level,
     select_period_days,
 )
@@ -35,6 +36,8 @@ except (requests.RequestException, ValueError) as exc:
 if glucose.empty:
     st.info("Geen glucosemetingen gevonden in deze periode.")
     st.stop()
+
+render_completeness_warning(glucose, start, end)
 
 colors = get_colors()
 
