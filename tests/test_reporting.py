@@ -12,6 +12,7 @@ from reporting import (
     daily_gmi,
     day_of_week_pattern,
     detect_events,
+    gmi_mmol_per_mol,
     gmi_percent,
     gmi_trend,
     minutes_per_day,
@@ -33,6 +34,12 @@ def _series(pairs):
 def test_gmi_percent_matches_bergenstal_formula():
     # 3.31 + 0.4311 * 7.0 = 6.3277 -> 6.3
     assert gmi_percent(7.0) == pytest.approx(6.3, abs=0.05)
+
+
+def test_gmi_mmol_per_mol_matches_known_ifcc_reference_values():
+    # 6.5% is de bekende diagnostische drempel = 48 mmol/mol (IFCC).
+    assert gmi_mmol_per_mol(6.5) == 48
+    assert gmi_mmol_per_mol(7.0) == 53
 
 
 def test_daily_gmi_aggregates_per_calendar_day():
