@@ -7,6 +7,7 @@ from data_processing import TARGET_HIGH, TARGET_LOW
 from nightscout_client import NightscoutConfigError
 from reporting import agp_percentile_bands
 from ui_common import (
+    add_threshold_lines,
     get_colors,
     hex_to_rgba,
     load_range_data,
@@ -102,6 +103,7 @@ fig.update_layout(
     yaxis={"title": "mmol/L", "gridcolor": colors["grid"], "zeroline": False},
     xaxis={"title": "Uur van de dag", "gridcolor": colors["grid"], "tickmode": "linear", "dtick": 2},
 )
+add_threshold_lines(fig, colors)
 st.plotly_chart(fig, width="stretch")
 st.caption(
     f"Periode: {start.strftime('%d-%m-%Y')} t/m {end.strftime('%d-%m-%Y')} ({len(glucose)} metingen)"
