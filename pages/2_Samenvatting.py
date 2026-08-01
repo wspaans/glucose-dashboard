@@ -9,7 +9,13 @@ from reporting import (
     sensor_active_percent,
     tir_breakdown_5band,
 )
-from ui_common import load_range_data, render_completeness_warning, select_period_days
+from ui_common import (
+    build_tir_stacked_bar_figure,
+    get_colors,
+    load_range_data,
+    render_completeness_warning,
+    select_period_days,
+)
 
 st.set_page_config(page_title="Glucose dashboard — Samenvatting", page_icon="📊", layout="wide")
 require_auth()
@@ -65,6 +71,8 @@ band_targets = {
 cols = st.columns(5)
 for col, band in zip(cols, band_labels, strict=True):
     col.metric(band_labels[band], f"{tir[band]:.0f}%", help=f"Streefwaarde: {band_targets[band]}")
+
+st.plotly_chart(build_tir_stacked_bar_figure(tir, get_colors()), width="stretch")
 
 st.caption(
     f"Periode: {start.strftime('%d-%m-%Y')} t/m {end.strftime('%d-%m-%Y')} "
