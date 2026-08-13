@@ -9,7 +9,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: 'gitea-http',
+                    credentialsId: 'gitea_user',
                     usernameVariable: 'GIT_USER',
                     passwordVariable: 'GIT_TOKEN')]) {
                     sh '''
