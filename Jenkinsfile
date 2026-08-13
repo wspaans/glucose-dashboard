@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'ssh-agent' }
+    agent any
 
     options {
         skipDefaultCheckout(true)
@@ -11,7 +11,7 @@ pipeline {
                 sh 'whoami; git --version; java -version'
             }
         }
-        
+
         stage('Checkout') {
             steps {
                 withCredentials([usernamePassword(
