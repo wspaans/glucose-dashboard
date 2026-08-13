@@ -91,13 +91,12 @@
 //         }
 //     }
 // }
-
 pipeline {
     agent { label 'ssh-agent' }
     stages {
         stage('Probe') {
             steps {
-                sh 'whoami; pwd; java -version; git --version'
+                sh 'whoami; git --version; java -version'
             }
         }
     }
