@@ -35,7 +35,7 @@ pipeline {
                 sh '''
                     python -m venv .venv
                     . .venv/bin/activate
-                    pip install -q -r requirements.txt -r requirements-dev.txt
+                    pip install -q -r requirements.txt
                     pytest -q --junitxml=report.xml
                 '''
             }
