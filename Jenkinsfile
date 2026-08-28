@@ -8,7 +8,7 @@ pipeline {
         REGISTRY    = 'gitea.zb-kw.duckdns.org'
         IMAGE       = "${REGISTRY}/willemjan/glucose-dashboard"
         OC_SERVER   = 'https://api.rm1.0a51.p1.openshiftapps.com:6443'
-        OC_PROJECT  = 'willemjan-dev'
+        OC_PROJECT  = 'wulsspaans-dev'
     }
 
     options {
@@ -30,7 +30,7 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''
-                    pip install --break-system-packages -q -r requirements.txt
+                    pip install --break-system-packages --no-warn-script-location -q -r requirements.txt
                     python -m pytest -q --junitxml=report.xml
                 '''
             }
