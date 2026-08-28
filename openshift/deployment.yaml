@@ -21,7 +21,7 @@ spec:
           image: PLACEHOLDER
           envFrom:
             - configMapRef:
-              name: glucose-dashboard-config
+                name: glucose-dashboard-config
           ports:
             - containerPort: 8501
           resources:
