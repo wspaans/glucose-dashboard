@@ -31,7 +31,7 @@ pipeline {
             steps {
                 sh '''
                     pip install --break-system-packages -q -r requirements.txt
-                    pytest -q --junitxml=report.xml
+                    python -m pytest -q --junitxml=report.xml
                 '''
             }
             post {
