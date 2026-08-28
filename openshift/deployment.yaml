@@ -22,8 +22,6 @@ spec:
           envFrom:
             - configMapRef:
               name: glucose-dashboard-config
-            - secretsRef:
-              name: glucose-dashboard-secrets
           ports:
             - containerPort: 8501
           resources:
