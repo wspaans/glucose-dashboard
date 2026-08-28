@@ -81,6 +81,7 @@ pipeline {
 
                         oc apply -f openshift/service.yaml
                         oc apply -f openshift/route.yaml
+                        oc apply -f openshift/configmap.yaml
                         oc apply -f openshift/deployment.yaml
 
                         oc set image deployment/glucose-dashboard \
