@@ -19,6 +19,11 @@ spec:
       containers:
         - name: glucose-dashboard
           image: PLACEHOLDER
+          envFrom:
+            - configMapRef:
+              name: glucose-dashboard-config
+            - secretsRef:
+              name: glucose-dashboard-secrets
           ports:
             - containerPort: 8501
           resources:
