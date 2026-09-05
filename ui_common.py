@@ -14,7 +14,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from nightscout_client import fetch_entries_range, fetch_treatments_range
+from nightscout_client import fetch_entries_range, fetch_profile, fetch_treatments_range
+from profile_data import parse_profile
 from reporting import (
     HIGH,
     LOW,
@@ -57,6 +58,11 @@ PALETTE = {
         "tir_in_range": "#0ca30c",
         "tir_high": "#fab219",
         "tir_very_high": "#c76f0a",
+        "basal": "#7b5ea3",
+        "bolus_food": "#1baf7a",
+        "bolus_correction": "#2a78d6",
+        "bolus_smb": "#898781",
+        "target": "#52514e",
     },
     "dark": {
         "glucose": "#3987e5",
@@ -76,6 +82,11 @@ PALETTE = {
         "tir_in_range": "#0ca30c",
         "tir_high": "#fab219",
         "tir_very_high": "#d9852e",
+        "basal": "#9b7ec2",
+        "bolus_food": "#199e70",
+        "bolus_correction": "#3987e5",
+        "bolus_smb": "#898781",
+        "target": "#c3c2b7",
     },
 }
 
@@ -127,6 +138,15 @@ def load_range_data(start: date, end: date):
     glucose = fetch_entries_range(start, end)
     treatments = fetch_treatments_range(start, end)
     return glucose, treatments
+
+
+@st.cache_data(ttl=21600, show_spinner="Profiel ophalen van Nightscout...")
+def load_profile() -> dict:
+    """Gecachete profiel-fetch. Langere TTL dan load_range_data (6 uur i.p.v.
+    1 uur): een pompprofiel wijzigt zelden, in tegenstelling tot glucose-/
+    behandeldata van een lopende periode."""
+    raw = fetch_profile()
+    return parse_profile(raw)
 
 
 def add_threshold_lines(fig: go.Figure, colors: dict, row: int | None = None) -> None:
