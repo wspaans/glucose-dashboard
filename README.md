@@ -16,7 +16,8 @@ klinische rapportagepagina's (zie `docs/requirements-reporting.md` en
    diabetesteam, dus elke pagina zit achter een wachtwoord). `app.py` laadt
    `.env` zelf in (via `python-dotenv`), dus dit werkt hetzelfde onder
    PowerShell, cmd of bash — je hoeft de variabelen niet zelf in je shell te
-   zetten.
+   zetten. `REPORT_INSULIN_TYPE`/`REPORT_PUMP_TYPE`/`REPORT_SENSOR_TYPE` zijn
+   optioneel en puur informatief (getoond in de kop van het PDF-rapport).
 3. Lokaal draaien:
 
    ```powershell
