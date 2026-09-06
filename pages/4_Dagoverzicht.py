@@ -9,7 +9,13 @@ from plotly.subplots import make_subplots
 from auth import require_auth
 from data_processing import TARGET_HIGH, TARGET_LOW, classify_treatments
 from nightscout_client import NightscoutConfigError
-from reporting import BOLUS_CATEGORY_SMB, classify_bolus, daily_stats, effective_basal_series, target_glucose_series
+from reporting import (
+    BOLUS_CATEGORY_SMB,
+    classify_bolus,
+    daily_stats,
+    effective_basal_series,
+    target_glucose_series,
+)
 from ui_common import (
     MMOL_HOVERTEMPLATE,
     add_basal_area_trace,
