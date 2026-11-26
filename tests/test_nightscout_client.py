@@ -61,7 +61,7 @@ def test_fetch_entries_converts_and_filters_by_time(monkeypatch):
         {"date": int(too_old.timestamp() * 1000), "sgv": 90},
     ]
 
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_entries(hours=24)
     assert len(result) == 1
@@ -70,7 +70,7 @@ def test_fetch_entries_converts_and_filters_by_time(monkeypatch):
 
 def test_fetch_entries_handles_empty_response(monkeypatch):
     monkeypatch.setenv("NIGHTSCOUT_URL", "https://example.com")
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse([]))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse([]))
 
     result = ns.fetch_entries(hours=24)
     assert result.empty
@@ -83,7 +83,7 @@ def test_fetch_treatments_fills_missing_columns(monkeypatch):
     payload = [
         {"created_at": now.isoformat(), "eventType": "Site Change"},
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_treatments(hours=24)
     assert len(result) == 1
@@ -114,7 +114,7 @@ def test_fetch_treatments_passes_through_type_and_temp_basal_fields(monkeypatch)
             "duration": 30,
         },
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_treatments(hours=24)
     smb_row = result[result["eventType"] == "Correction Bolus"].iloc[0]
@@ -140,7 +140,7 @@ def test_fetch_entries_range_filters_to_date_boundaries(monkeypatch):
         {"date": int(datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc).timestamp() * 1000), "sgv": 90},
         {"date": int(datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc).timestamp() * 1000), "sgv": 100},
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_entries_range(date(2026, 1, 1), date(2026, 1, 31))
     assert len(result) == 2  # de 1 feb-meting valt buiten het bereik
@@ -149,7 +149,7 @@ def test_fetch_entries_range_filters_to_date_boundaries(monkeypatch):
 
 def test_fetch_entries_range_handles_empty_response(monkeypatch):
     monkeypatch.setenv("NIGHTSCOUT_URL", "https://example.com")
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse([]))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse([]))
 
     result = ns.fetch_entries_range(date(2026, 1, 1), date(2026, 1, 31))
     assert result.empty
@@ -161,7 +161,7 @@ def test_fetch_treatments_range_filters_to_date_boundaries(monkeypatch):
         {"created_at": "2026-01-15T12:00:00Z", "eventType": "Meal Bolus", "insulin": 4.0, "carbs": 40},
         {"created_at": "2026-02-01T12:00:00Z", "eventType": "Meal Bolus", "insulin": 3.0, "carbs": 30},
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_treatments_range(date(2026, 1, 1), date(2026, 1, 31))
     assert len(result) == 1
@@ -177,7 +177,7 @@ def test_fetch_entries_for_day_scopes_to_a_single_calendar_day(monkeypatch):
         {"date": int(datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc).timestamp() * 1000), "sgv": 126},
         {"date": int(datetime(2026, 1, 16, 12, 0, tzinfo=timezone.utc).timestamp() * 1000), "sgv": 100},
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_entries_for_day(date(2026, 1, 15))
     assert len(result) == 1
@@ -194,7 +194,7 @@ def test_fetch_treatments_for_day_includes_lookback_before_midnight(monkeypatch)
         {"created_at": "2026-01-15T12:00:00Z", "eventType": "Meal Bolus", "insulin": 4.0, "carbs": 40},
         {"created_at": "2026-01-10T08:00:00Z", "eventType": "Meal Bolus", "insulin": 3.0, "carbs": 30},
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_treatments_for_day(date(2026, 1, 15), lookback_hours=6)
     assert len(result) == 2  # de 10 januari-bolus valt buiten de lookback-marge
@@ -206,7 +206,7 @@ def test_fetch_treatments_for_day_excludes_treatments_before_the_lookback_window
     payload = [
         {"created_at": "2026-01-14T12:00:00Z", "eventType": "Meal Bolus", "insulin": 4.0, "carbs": 40},
     ]
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse(payload))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse(payload))
 
     result = ns.fetch_treatments_for_day(date(2026, 1, 15), lookback_hours=6)
     assert result.empty
@@ -230,7 +230,7 @@ def test_paginated_get_stops_when_a_short_page_is_returned(monkeypatch):
 
     calls = []
     monkeypatch.setattr(
-        ns.requests,
+        ns.requests.Session,
         "get",
         lambda *a, **k: (calls.append(k), FakeResponse(payload))[1],
     )
@@ -267,7 +267,7 @@ def test_paginated_get_walks_back_multiple_pages_until_since_is_reached(monkeypa
         call_count["n"] += 1
         return response
 
-    monkeypatch.setattr(ns.requests, "get", fake_get)
+    monkeypatch.setattr(ns.requests.Session, "get", fake_get)
 
     since = now - timedelta(days=365)  # ruim voorbij alle test-pagina's
     result = ns._paginated_get(
@@ -293,7 +293,7 @@ def test_paginated_get_stops_at_since_boundary_without_fetching_further(monkeypa
         calls["n"] += 1
         return FakeResponse(page)
 
-    monkeypatch.setattr(ns.requests, "get", fake_get)
+    monkeypatch.setattr(ns.requests.Session, "get", fake_get)
 
     since = now - timedelta(hours=6)  # ruim binnen de eerste pagina
     result = ns._paginated_get(
@@ -331,7 +331,7 @@ def test_fetch_entries_range_retrieves_data_spanning_multiple_pages(monkeypatch)
         pool = all_entries if cursor_ms is None else [e for e in all_entries if e["date"] <= cursor_ms]
         return FakeResponse(pool[:page_size])
 
-    monkeypatch.setattr(ns.requests, "get", fake_get)
+    monkeypatch.setattr(ns.requests.Session, "get", fake_get)
 
     result = ns.fetch_entries_range(start_date, end_date)
     assert len(result) == len(all_entries)
@@ -393,7 +393,7 @@ def test_fetch_treatments_range_retrieves_full_history_even_with_a_hidden_server
         pool = sorted(pool, key=lambda e: e["created_at"], reverse=True)
         return FakeResponse(pool[:page_size])
 
-    monkeypatch.setattr(ns.requests, "get", fake_get)
+    monkeypatch.setattr(ns.requests.Session, "get", fake_get)
 
     result = ns.fetch_treatments_range(start_date, end_date)
     assert len(result) == len(all_treatments)
@@ -407,7 +407,7 @@ def test_fetch_profile_returns_first_document(monkeypatch):
 
     seen_params = []
     monkeypatch.setattr(
-        ns.requests,
+        ns.requests.Session,
         "get",
         lambda *a, **k: (seen_params.append(k["params"]), FakeResponse(payload))[1],
     )
@@ -419,7 +419,7 @@ def test_fetch_profile_returns_first_document(monkeypatch):
 
 def test_fetch_profile_handles_empty_response(monkeypatch):
     monkeypatch.setenv("NIGHTSCOUT_URL", "https://example.com")
-    monkeypatch.setattr(ns.requests, "get", lambda *a, **k: FakeResponse([]))
+    monkeypatch.setattr(ns.requests.Session, "get", lambda *a, **k: FakeResponse([]))
 
     assert ns.fetch_profile() == {}
 
@@ -438,7 +438,7 @@ def test_paginated_get_uses_created_at_field_for_treatments_cursor(monkeypatch):
         seen_params.append(kwargs["params"])
         return FakeResponse(payload)
 
-    monkeypatch.setattr(ns.requests, "get", fake_get)
+    monkeypatch.setattr(ns.requests.Session, "get", fake_get)
 
     ns._paginated_get(
         "/api/v1/treatments.json", now - timedelta(days=1), None, ns.TREATMENTS_CURSOR_FIELD
@@ -446,3 +446,93 @@ def test_paginated_get_uses_created_at_field_for_treatments_cursor(monkeypatch):
 
     assert "find[created_at][$lte]" in seen_params[0]
     assert "find[date][$lte]" not in seen_params[0]
+
+
+def test_build_session_configures_retry_adapter_for_http_and_https():
+    with ns._build_session() as session:
+        for scheme in ("https://", "http://"):
+            adapter = session.get_adapter(scheme)
+            retry = adapter.max_retries
+            assert retry.total == 3
+            assert retry.connect == 3
+            assert retry.read == 2
+            assert retry.backoff_factor > 0
+            assert {502, 503, 504}.issubset(set(retry.status_forcelist))
+            assert "GET" in retry.allowed_methods
+
+
+def test_paginated_get_reuses_single_session_across_pages_and_closes_it(monkeypatch):
+    """Regressietest voor DNS-ratelimit bij 90-dagenrapportages: alle pagina's
+    binnen één _paginated_get()-aanroep moeten dezelfde requests.Session
+    hergebruiken (keep-alive) en die sessie daarna netjes sluiten."""
+    monkeypatch.setenv("NIGHTSCOUT_URL", "https://example.com")
+    now = datetime.now(timezone.utc)
+    page_size = ns._PAGE_SIZE
+    pages = [
+        [_entry(now - timedelta(minutes=5 * i)) for i in range(page_size)],
+        [_entry(now - timedelta(minutes=5 * (page_size + i))) for i in range(5)],
+    ]
+
+    created_sessions = []
+
+    class TrackingSession:
+        def __init__(self):
+            self.calls = 0
+            self.closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            self.closed = True
+
+        def get(self, *_args, **_kwargs):
+            response = FakeResponse(pages[self.calls])
+            self.calls += 1
+            return response
+
+    def fake_build_session():
+        session = TrackingSession()
+        created_sessions.append(session)
+        return session
+
+    monkeypatch.setattr(ns, "_build_session", fake_build_session)
+
+    result = ns._paginated_get(
+        "/api/v1/entries/sgv.json", now - timedelta(days=30), None, ns.ENTRIES_CURSOR_FIELD
+    )
+
+    assert len(result) == page_size + 5
+    assert len(created_sessions) == 1
+    assert created_sessions[0].calls == 2
+    assert created_sessions[0].closed is True
+
+
+def test_get_without_explicit_session_builds_and_closes_its_own(monkeypatch):
+    monkeypatch.setenv("NIGHTSCOUT_URL", "https://example.com")
+    created_sessions = []
+
+    class TrackingSession:
+        def __init__(self):
+            self.closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            self.closed = True
+
+        def get(self, *_args, **_kwargs):
+            return FakeResponse([{"defaultProfile": "Default"}])
+
+    def fake_build_session():
+        session = TrackingSession()
+        created_sessions.append(session)
+        return session
+
+    monkeypatch.setattr(ns, "_build_session", fake_build_session)
+
+    result = ns.fetch_profile()
+    assert result == {"defaultProfile": "Default"}
+    assert len(created_sessions) == 1
+    assert created_sessions[0].closed is True

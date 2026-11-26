@@ -22,6 +22,8 @@ from datetime import date, datetime, time, timedelta, timezone
 
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 MGDL_PER_MMOL = 18.0182
 
@@ -95,14 +97,50 @@ def _auth() -> tuple[dict, dict]:
     return {}, {}
 
 
-def _get(path: str, params: dict) -> list:
-    headers, auth_params = _auth()
-    response = requests.get(
-        f"{_base_url()}{path}",
-        headers=headers,
-        params={**params, **auth_params},
-        timeout=_REQUEST_TIMEOUT,
+def _build_session() -> requests.Session:
+    """Bouw een HTTP-sessie met connection pooling (keep-alive) en retries.
+
+    Zonder sessie opent elke pagina in _paginated_get() een nieuwe TCP/TLS-
+    verbinding inclusief verse DNS-lookup (A + AAAA). Bij een 90-dagenrapport
+    (~30-100 pagina's achter elkaar op een lokaal netwerk) kan dat de
+    DNS-ratelimit raken (bijv. AdGuard Home's standaard 20 req/s) en
+    halverwege een NameResolutionError veroorzaken. Met één hergebruikte
+    sessie blijft de verbinding open en vangen retries korte hickups op.
+    """
+    retry = Retry(
+        total=3,
+        connect=3,
+        read=2,
+        backoff_factor=0.3,
+        status_forcelist=(502, 503, 504),
+        allowed_methods=frozenset({"GET"}),
     )
+    adapter = HTTPAdapter(max_retries=retry)
+    session = requests.Session()
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+def _get(path: str, params: dict, session: requests.Session | None = None) -> list:
+    headers, auth_params = _auth()
+    url = f"{_base_url()}{path}"
+    merged_params = {**params, **auth_params}
+    if session is None:
+        with _build_session() as own_session:
+            response = own_session.get(
+                url,
+                headers=headers,
+                params=merged_params,
+                timeout=_REQUEST_TIMEOUT,
+            )
+    else:
+        response = session.get(
+            url,
+            headers=headers,
+            params=merged_params,
+            timeout=_REQUEST_TIMEOUT,
+        )
     response.raise_for_status()
     return response.json()
 
@@ -143,20 +181,26 @@ def _paginated_get(
     cursor_dt = until if until is not None else datetime.now(timezone.utc)
 
     results: list = []
-    for _ in range(_MAX_PAGES):
-        params = {"count": _PAGE_SIZE, f"find[{cursor_field}][$lte]": _format_cursor(cursor_dt, cursor_field)}
-        page = _get(path, params)
-        if not page:
-            break
-        results.extend(page)
+    with _build_session() as session:
+        for _ in range(_MAX_PAGES):
+            params = {
+                "count": _PAGE_SIZE,
+                f"find[{cursor_field}][$lte]": _format_cursor(cursor_dt, cursor_field),
+            }
+            page = _get(path, params, session=session)
+            if not page:
+                break
+            results.extend(page)
 
-        item_times = [t for t in (_parse_item_time(item, cursor_field) for item in page) if t is not None]
-        if not item_times:
-            break
-        oldest_dt = min(item_times)
-        if oldest_dt <= since or len(page) < _PAGE_SIZE:
-            break
-        cursor_dt = oldest_dt - timedelta(milliseconds=1)
+            item_times = [
+                t for t in (_parse_item_time(item, cursor_field) for item in page) if t is not None
+            ]
+            if not item_times:
+                break
+            oldest_dt = min(item_times)
+            if oldest_dt <= since or len(page) < _PAGE_SIZE:
+                break
+            cursor_dt = oldest_dt - timedelta(milliseconds=1)
     return results
 
 
